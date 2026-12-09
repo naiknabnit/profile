@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Component as HorizonHeroSection } from '@/components/ui/horizon-hero-section';
 import { Navbar } from '@/components/Navbar';
+import { WelcomeOverlay } from '@/components/WelcomeOverlay';
 import { AboutSection } from '@/components/AboutSection';
 import { ProjectsSection } from '@/components/ProjectsSection';
 import { TechStackSection } from '@/components/TechStackSection';
@@ -20,6 +21,14 @@ interface GitHubUserData {
 }
 
 export function App() {
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
+    try {
+      return !sessionStorage.getItem('nabnit_intro_seen_v2');
+    } catch {
+      return true;
+    }
+  });
+
   const [githubUser, setGithubUser] = useState<GitHubUserData>({
     login: 'naiknabnit',
     name: 'Nabnit Naik',
@@ -77,10 +86,30 @@ export function App() {
     }
   };
 
+  const handleDismissWelcome = () => {
+    try {
+      sessionStorage.setItem('nabnit_intro_seen_v2', 'true');
+    } catch {
+      // ignore
+    }
+    setWelcomeOpen(false);
+  };
+
   return (
-    <div className="min-h-screen bg-black text-slate-100 selection:bg-cyan-500 selection:text-black">
+    <div className="min-h-screen bg-[#101217] text-zinc-100 selection:bg-zinc-100 selection:text-zinc-950">
+      {/* Restyled Editorial Welcome Landing Overlay */}
+      {welcomeOpen && (
+        <WelcomeOverlay
+          onEnter={handleDismissWelcome}
+          onClose={handleDismissWelcome}
+        />
+      )}
+
       {/* Top Floating Navbar */}
-      <Navbar onNavigate={handleNavigate} />
+      <Navbar
+        onNavigate={handleNavigate}
+        onOpenIntro={() => setWelcomeOpen(true)}
+      />
 
       {/* 3D Horizon Hero Section */}
       <div id="hero" className="relative">
@@ -88,18 +117,27 @@ export function App() {
       </div>
 
       {/* Content Container positioned seamlessly beneath 3D flight */}
-      <main className="relative z-20 bg-slate-950/95 backdrop-blur-2xl border-t border-cyan-500/20 shadow-[0_-30px_100px_rgba(0,0,0,0.95)]">
-        {/* Glow Divider */}
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
-
+      <main className="relative z-20 bg-[#101217] bg-[radial-gradient(ellipse_80%_30%_at_50%_0%,rgba(148,163,184,0.09),transparent)] border-t border-white/[0.1]">
         {/* Section 01: About & Persona */}
         <AboutSection githubUser={githubUser} />
+
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="h-px w-full bg-white/[0.08]" />
+        </div>
 
         {/* Section 02: Featured Projects */}
         <ProjectsSection />
 
-        {/* Section 03: Tech Stack Matrix with Bubble Animations */}
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="h-px w-full bg-white/[0.08]" />
+        </div>
+
+        {/* Section 03: Tech Stack Matrix */}
         <TechStackSection />
+
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="h-px w-full bg-white/[0.08]" />
+        </div>
 
         {/* Section 04: GitHub Live Repos & Analytics */}
         <GitHubStatsSection githubUser={githubUser} />

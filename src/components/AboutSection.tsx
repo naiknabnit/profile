@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cpu, Globe, Cloud, Sparkles, Code2, Copy, Check, Terminal } from 'lucide-react';
+import { Cpu, Globe, Cloud, Code2, Copy, Check } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 
 interface AboutSectionProps {
@@ -28,188 +28,222 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ githubUser }) => {
 
   const pillars = [
     {
+      index: '01',
       icon: Cpu,
       title: 'AI & Agentic Systems',
-      desc: 'LLMs, RAG architectures, LangGraph pipelines, and autonomous agent systems designed for intelligent decision-making.',
-      color: 'from-cyan-500/20 to-blue-500/5',
-      borderColor: 'border-cyan-500/30',
-      iconColor: 'text-cyan-400',
+      desc: 'LLMs, retrieval-augmented generation (RAG), LangGraph workflows, and autonomous multi-agent pipelines built for reliable reasoning.',
     },
     {
+      index: '02',
       icon: Globe,
-      title: 'Modern Full-Stack Web',
-      desc: 'Crafting performant web applications using Next.js, React, TypeScript, Tailwind CSS, Prisma, and robust REST/GraphQL APIs.',
-      color: 'from-indigo-500/20 to-purple-500/5',
-      borderColor: 'border-indigo-500/30',
-      iconColor: 'text-indigo-400',
+      title: 'Full-Stack Web',
+      desc: 'Performant web applications crafted with Next.js, React, TypeScript, Tailwind CSS, Prisma, and type-safe APIs.',
     },
     {
+      index: '03',
       icon: Cloud,
       title: 'Cloud & Infrastructure',
-      desc: 'Containerization with Docker, Kubernetes workflows, AWS cloud integrations, and reproducible developer environments.',
-      color: 'from-teal-500/20 to-emerald-500/5',
-      borderColor: 'border-teal-500/30',
-      iconColor: 'text-teal-400',
+      desc: 'Containerized deployments with Docker, Kubernetes primitives, AWS services, and reproducible CI/CD environments.',
     },
     {
+      index: '04',
       icon: Code2,
-      title: 'Software Engineering',
-      desc: 'Clean code principles, scalable system architecture, and turning ambitious concepts into practical, production-ready software.',
-      color: 'from-amber-500/20 to-orange-500/5',
-      borderColor: 'border-amber-500/30',
-      iconColor: 'text-amber-400',
+      title: 'Systems Engineering',
+      desc: 'Clean architecture, maintainable abstractions, and turning ambitious prototypes into durable production software.',
     },
   ];
 
+  const focusAreas = [
+    {
+      label: 'Intelligence',
+      detail: 'LLM reasoning, vector retrieval, LangGraph multi-agent orchestration',
+    },
+    {
+      label: 'Architecture',
+      detail: 'High-throughput Next.js & React 19 apps, Prisma ORM, resilient state',
+    },
+    {
+      label: 'Infrastructure',
+      detail: 'Docker containers, AWS cloud primitives, automated delivery pipelines',
+    },
+  ];
+
+  const joinedYear = githubUser?.created_at
+    ? new Date(githubUser.created_at).getFullYear()
+    : 2024;
+
   return (
-    <section id="about" className="relative py-28 px-6 max-w-7xl mx-auto z-10">
+    <section id="about" className="relative py-24 md:py-32 px-6 max-w-6xl mx-auto z-10">
       {/* Section Header */}
       <ScrollReveal direction="up">
-        <div className="flex flex-col items-center text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-xs font-mono text-cyan-300 tracking-widest uppercase mb-4 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
-            <Terminal className="w-3.5 h-3.5" />
-            <span>01 // PERSONA & ARCHITECTURE</span>
+        <div className="max-w-2xl mb-14">
+          <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-4">
+            <span>01</span>
+            <span className="w-6 h-px bg-zinc-700" />
+            <span>About</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white">
-            Architecting Intelligence & Web
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-zinc-100 leading-[1.15]">
+            Engineering intelligence and modern web systems.
           </h2>
-          <p className="mt-4 text-slate-400 max-w-2xl text-base md:text-lg font-light leading-relaxed">
-            Computer Science Engineering student passionate about combining generative AI,
-            agentic workflows, and modern web craftsmanship.
+          <p className="mt-4 text-zinc-400 text-base leading-relaxed">
+            Computer Science Engineering student focused on combining generative AI,
+            agentic workflows, and disciplined full-stack craftsmanship.
           </p>
         </div>
       </ScrollReveal>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Profile Card */}
-        <div className="lg:col-span-5">
-          <ScrollReveal direction="left" delay={100}>
-            <div className="bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-slate-800/80 hover:border-cyan-500/30 rounded-3xl p-6 md:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/15 transition-all" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Column: Editorial Profile Panel */}
+        <div className="lg:col-span-5 flex flex-col">
+          <ScrollReveal direction="up" delay={80} className="h-full">
+            <div className="relative h-full rounded-2xl bg-[#161820] border border-white/[0.08] p-6 md:p-7 flex flex-col justify-between overflow-hidden">
+              {/* Top subtle hairline sheen */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.14] to-transparent" />
 
-              {/* Profile Header */}
-              <div className="flex items-center gap-5 pb-6 border-b border-slate-800/80">
-                <div className="relative">
-                  <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-cyan-400/50 p-0.5 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+              <div>
+                {/* Identity Row */}
+                <div className="flex items-center gap-4 pb-6 border-b border-white/[0.06]">
+                  <div className="relative shrink-0">
                     <img
                       src={githubUser?.avatar_url || 'https://avatars.githubusercontent.com/u/175724208?v=4'}
                       alt="Nabnit Naik"
-                      className="w-full h-full object-cover rounded-xl"
+                      className="w-16 h-16 rounded-xl object-cover ring-1 ring-white/[0.12] bg-zinc-900"
+                    />
+                    <span
+                      className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-[#161820]"
+                      title="Available for collaboration"
                     />
                   </div>
-                  <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-950" title="Online / Open to collaborate" />
+
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold text-zinc-100 tracking-tight truncate">
+                      {githubUser?.name || 'Nabnit Naik'}
+                    </h3>
+                    <p className="text-xs font-mono text-zinc-400">
+                      @{githubUser?.login || 'naiknabnit'}
+                    </p>
+                    <p className="mt-1.5 text-xs text-zinc-500">
+                      {githubUser?.company ? `${githubUser.company.toUpperCase()} · CSE` : 'ITER · Computer Science'}
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="text-xl font-bold text-white tracking-wide">
-                    {githubUser?.name || 'Nabnit Naik'}
-                  </h3>
-                  <p className="text-sm font-mono text-cyan-400">
-                    @{githubUser?.login || 'naiknabnit'}
+                {/* Quote & Narrative */}
+                <div className="py-6 border-b border-white/[0.06]">
+                  <blockquote className="text-zinc-200 text-sm md:text-[15px] italic leading-relaxed border-l border-zinc-700 pl-4">
+                    "Curious by nature. Builder by choice."
+                  </blockquote>
+                  <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
+                    I bridge language models, retrieval architectures, and clean frontend engineering
+                    to ship software that feels fast, clear, and genuinely useful.
                   </p>
-                  <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-800/80 border border-slate-700/60 text-[11px] font-mono text-slate-300">
-                    <span className="text-indigo-400 font-semibold uppercase">Affiliation:</span>
-                    <span>{githubUser?.company || 'iter'} CSE</span>
+                </div>
+
+                {/* Crisp Tabular Metrics */}
+                <div className="grid grid-cols-3 divide-x divide-white/[0.06] py-5 border-b border-white/[0.06]">
+                  <div className="pr-3">
+                    <div className="text-xl font-semibold text-zinc-100 tabular-nums">
+                      {githubUser?.public_repos ?? 4}
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Public Repos</div>
+                  </div>
+                  <div className="px-4">
+                    <div className="text-xl font-semibold text-zinc-100 tabular-nums">
+                      {githubUser?.followers ?? 1}
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Followers</div>
+                  </div>
+                  <div className="pl-4">
+                    <div className="text-xl font-semibold text-zinc-100 tabular-nums">
+                      {joinedYear}
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Since</div>
                   </div>
                 </div>
               </div>
 
-              {/* Quote & Bio */}
-              <div className="py-6 border-b border-slate-800/80">
-                <blockquote className="text-slate-300 italic text-sm md:text-base border-l-2 border-cyan-400/80 pl-4 py-1">
-                  "Curious by nature. Builder by choice."
-                </blockquote>
-                <p className="mt-4 text-xs md:text-sm text-slate-400 leading-relaxed font-light">
-                  Hi, I'm Nabnit — currently focused on bridging deep learning models,
-                  RAG pipelines, and interactive web frontends into seamless digital products.
-                </p>
-              </div>
-
-              {/* Quick Metrics */}
-              <div className="grid grid-cols-3 gap-3 py-6 border-b border-slate-800/80 text-center font-mono">
-                <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
-                  <div className="text-2xl font-bold text-cyan-400">{githubUser?.public_repos ?? 4}</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Repositories</div>
-                </div>
-                <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
-                  <div className="text-2xl font-bold text-indigo-400">{githubUser?.followers ?? 1}</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">Followers</div>
-                </div>
-                <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
-                  <div className="text-2xl font-bold text-teal-400">2024+</div>
-                  <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-1">GitHub Active</div>
-                </div>
-              </div>
-
-              {/* GitHub Raw Spec inspector button */}
-              <div className="pt-4 flex items-center justify-between text-xs font-mono text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                  Verified GitHub Identity
+              {/* Footer Action */}
+              <div className="pt-5 flex items-center justify-between text-xs">
+                <span className="text-zinc-500 font-mono text-[11px]">
+                  github.com/{githubUser?.login || 'naiknabnit'}
                 </span>
                 <button
                   onClick={copyProfileJson}
-                  className="flex items-center gap-1 text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-white font-mono text-[11px] transition-colors cursor-pointer"
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copied JSON' : 'Copy JSON'}</span>
+                  {copied ? (
+                    <Check className="w-3 h-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-zinc-400" />
+                  )}
+                  <span>{copied ? 'Copied' : 'Copy JSON'}</span>
                 </button>
               </div>
             </div>
           </ScrollReveal>
         </div>
 
-        {/* Right Column: 4 Engineering Pillars */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {pillars.map((pillar, idx) => {
-            const Icon = pillar.icon;
-            return (
-              <ScrollReveal key={idx} direction="up" delay={idx * 80 + 150}>
-                <div
-                  className={`bg-gradient-to-br ${pillar.color} bg-slate-950/80 border ${pillar.borderColor} rounded-2xl p-6 backdrop-blur-sm hover:scale-[1.02] transition-all duration-300 shadow-lg group h-full`}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center mb-4 group-hover:border-cyan-400/50 transition-colors">
-                    <Icon className={`w-5 h-5 ${pillar.iconColor}`} />
+        {/* Right Column: Hairline 2x2 Capability Grid + Focus Strip */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          <ScrollReveal direction="up" delay={140}>
+            <div className="rounded-2xl bg-[#161820] border border-white/[0.08] overflow-hidden grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px sm:bg-white/[0.06]">
+              {pillars.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.index}
+                    className="group bg-[#161820] hover:bg-[#1b1e28] p-6 transition-colors duration-200 flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-300 group-hover:text-white group-hover:border-white/[0.16] transition-colors">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-[11px] font-mono text-zinc-600">
+                          {pillar.index}
+                        </span>
+                      </div>
+                      <h4 className="text-[15px] font-semibold text-zinc-100 tracking-tight mb-2">
+                        {pillar.title}
+                      </h4>
+                      <p className="text-xs md:text-[13px] text-zinc-400 leading-relaxed">
+                        {pillar.desc}
+                      </p>
+                    </div>
                   </div>
-                  <h4 className="text-base font-bold text-white tracking-wide mb-2 flex items-center gap-2">
-                    {pillar.title}
-                  </h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed font-light">
-                    {pillar.desc}
-                  </p>
-                </div>
-              </ScrollReveal>
-            );
-          })}
+                );
+              })}
+            </div>
+          </ScrollReveal>
 
-          {/* Current Focus Card */}
-          <div className="sm:col-span-2">
-            <ScrollReveal direction="up" delay={400}>
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-md">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Active Engineering Focus
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-400">Current Q4 Goals</span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-                  <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
-                    <span className="text-indigo-400 font-bold block mb-1">01 / INTELLIGENCE</span>
-                    <span className="text-slate-300">LLM fine-tuning, RAG with vector DBs, LangGraph multi-agent teams</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
-                    <span className="text-cyan-400 font-bold block mb-1">02 / ARCHITECTURE</span>
-                    <span className="text-slate-300">High-throughput Next.js & React 19 apps, Prisma ORM, state workflows</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
-                    <span className="text-teal-400 font-bold block mb-1">03 / DEVOPS</span>
-                    <span className="text-slate-300">Docker containerization, AWS microservices, automated CI/CD</span>
-                  </div>
-                </div>
+          {/* Active Focus Strip */}
+          <ScrollReveal direction="up" delay={200}>
+            <div className="rounded-2xl bg-[#161820] border border-white/[0.08] p-6">
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-xs font-medium text-zinc-200">
+                  Current Engineering Focus
+                </span>
+                <span className="text-[11px] font-mono text-zinc-500">
+                  2026 Roadmap
+                </span>
               </div>
-            </ScrollReveal>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-0 md:divide-x divide-white/[0.06]">
+                {focusAreas.map((area, idx) => (
+                  <div
+                    key={area.label}
+                    className={idx === 0 ? 'md:pr-5' : idx === 1 ? 'md:px-5' : 'md:pl-5'}
+                  >
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                      0{idx + 1} · {area.label}
+                    </div>
+                    <p className="text-xs text-zinc-500 leading-relaxed">
+                      {area.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

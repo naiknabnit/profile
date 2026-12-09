@@ -90,7 +90,7 @@ export const Component: React.FC<HorizonHeroProps> = ({
       refs.renderer.setSize(window.innerWidth, window.innerHeight);
       refs.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       refs.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      refs.renderer.toneMappingExposure = 0.5;
+      refs.renderer.toneMappingExposure = 0.62;
 
       refs.composer = new EffectComposer(refs.renderer);
       const renderPass = new RenderPass(refs.scene, refs.camera);
@@ -98,9 +98,9 @@ export const Component: React.FC<HorizonHeroProps> = ({
 
       const bloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.35,
-        0.25,
-        0.90
+        0.46,
+        0.28,
+        0.86
       );
       refs.composer.addPass(bloomPass);
       refs.bloomPass = bloomPass;
@@ -207,9 +207,9 @@ export const Component: React.FC<HorizonHeroProps> = ({
       const material = new THREE.ShaderMaterial({
         uniforms: {
           time: { value: 0 },
-          color1: { value: new THREE.Color(0x0284c7) },
-          color2: { value: new THREE.Color(0x4f46e5) },
-          opacity: { value: 0.25 },
+          color1: { value: new THREE.Color(0x0ea5e9) },
+          color2: { value: new THREE.Color(0x6366f1) },
+          opacity: { value: 0.30 },
         },
         vertexShader: `
           varying vec2 vUv;
@@ -258,10 +258,10 @@ export const Component: React.FC<HorizonHeroProps> = ({
       if (!refs.scene) return;
       
       const layers = [
-        { distance: -60, height: 40, color: 0x070b14, opacity: 1, baseOffsetY: -75 },
-        { distance: -110, height: 55, color: 0x0c1427, opacity: 0.85, baseOffsetY: -85 },
-        { distance: -160, height: 70, color: 0x111c38, opacity: 0.7, baseOffsetY: -95 },
-        { distance: -220, height: 85, color: 0x082f49, opacity: 0.5, baseOffsetY: -105 },
+        { distance: -60, height: 40, color: 0x0c1322, opacity: 1, baseOffsetY: -75 },
+        { distance: -110, height: 55, color: 0x121d33, opacity: 0.88, baseOffsetY: -85 },
+        { distance: -160, height: 70, color: 0x182745, opacity: 0.74, baseOffsetY: -95 },
+        { distance: -220, height: 85, color: 0x0e3a5c, opacity: 0.56, baseOffsetY: -105 },
       ];
 
       layers.forEach((layer) => {
@@ -307,6 +307,7 @@ export const Component: React.FC<HorizonHeroProps> = ({
       const material = new THREE.ShaderMaterial({
         uniforms: {
           time: { value: 0 },
+          opacityScale: { value: 0.95 },
         },
         vertexShader: `
           varying vec3 vNormal;
@@ -321,10 +322,11 @@ export const Component: React.FC<HorizonHeroProps> = ({
           varying vec3 vNormal;
           varying vec3 vPosition;
           uniform float time;
+          uniform float opacityScale;
           void main() {
-            float intensity = pow(0.65 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.5);
-            vec3 atmosphere = vec3(0.02, 0.5, 0.8) * intensity;
-            gl_FragColor = vec4(atmosphere, intensity * 0.18);
+            float intensity = pow(clamp(0.58 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.6);
+            vec3 atmosphere = vec3(0.05, 0.5, 0.82) * intensity;
+            gl_FragColor = vec4(atmosphere, intensity * 0.17 * opacityScale);
           }
         `,
         side: THREE.BackSide,
@@ -334,6 +336,7 @@ export const Component: React.FC<HorizonHeroProps> = ({
 
       const atmosphere = new THREE.Mesh(geometry, material);
       refs.scene.add(atmosphere);
+      refs.atmosphere = atmosphere;
     };
 
     const animate = () => {
@@ -407,17 +410,25 @@ export const Component: React.FC<HorizonHeroProps> = ({
         if (Array.isArray(s.material)) s.material.forEach((m) => m.dispose());
         else s.material.dispose();
       });
+      refs.stars = [];
 
       refs.mountains.forEach((m) => {
         m.geometry.dispose();
         if (Array.isArray(m.material)) m.material.forEach((mat) => mat.dispose());
         else m.material.dispose();
       });
+      refs.mountains = [];
 
       if (refs.nebula) {
         refs.nebula.geometry.dispose();
         if (Array.isArray(refs.nebula.material)) refs.nebula.material.forEach((mat) => mat.dispose());
         else refs.nebula.material.dispose();
+      }
+
+      if (refs.atmosphere) {
+        refs.atmosphere.geometry.dispose();
+        if (Array.isArray(refs.atmosphere.material)) refs.atmosphere.material.forEach((mat) => mat.dispose());
+        else refs.atmosphere.material.dispose();
       }
 
       refs.renderer?.dispose();
@@ -519,6 +530,27 @@ export const Component: React.FC<HorizonHeroProps> = ({
 
       if (refs.nebula) {
         refs.nebula.position.z = -900 + scrollY * 0.1;
+      }
+
+      // Smoothly dial down excess center bloom during scroll while keeping cosmos luminous
+      const page2Fade = Math.min(rawProgress / 0.6, 1);
+      if (refs.bloomPass) {
+        refs.bloomPass.strength = 0.46 - page2Fade * 0.24;
+      }
+      if (refs.renderer) {
+        refs.renderer.toneMappingExposure = 0.62 - page2Fade * 0.14;
+      }
+      if (refs.nebula) {
+        const nebulaMat = refs.nebula.material as THREE.ShaderMaterial;
+        if (nebulaMat.uniforms?.opacity) {
+          nebulaMat.uniforms.opacity.value = 0.30 - page2Fade * 0.16;
+        }
+      }
+      if (refs.atmosphere) {
+        const atmoMat = refs.atmosphere.material as THREE.ShaderMaterial;
+        if (atmoMat.uniforms?.opacityScale) {
+          atmoMat.uniforms.opacityScale.value = 0.95 - page2Fade * 0.60;
+        }
       }
     };
 
@@ -781,16 +813,26 @@ export const Component: React.FC<HorizonHeroProps> = ({
             Active when scrollProgress >= 0.45
             ======================================================== */}
         <div
-          className={`transition-all duration-[1500ms] flex flex-col items-center justify-center text-center w-full max-w-4xl px-4 absolute ${
+          className={`transition-all duration-[1500ms] flex flex-col items-center justify-center text-center w-full max-w-4xl px-6 py-10 absolute ${
             isPage2Active
               ? 'opacity-100 scale-100 translate-y-0'
               : 'opacity-0 scale-95 translate-y-12 pointer-events-none'
           }`}
         >
-          {/* Quote Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-6 rounded-full border border-indigo-400/50 bg-indigo-950/60 backdrop-blur-md text-xs font-mono text-indigo-300 tracking-wider shadow-[0_0_25px_rgba(99,102,241,0.35)]">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>CORE PHILOSOPHY // MISSION</span>
+          {/* Soft dark contrast halo behind Page 2 text to guarantee crisp legibility */}
+          <div
+            className="pointer-events-none absolute -inset-12 -z-10 rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(8, 12, 22, 0.64) 0%, rgba(8, 12, 22, 0.32) 48%, transparent 74%)',
+            }}
+            aria-hidden="true"
+          />
+
+          {/* Quote Eyebrow */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 mb-6 rounded-full border border-white/[0.12] bg-zinc-950/70 backdrop-blur-md text-[11px] font-mono text-zinc-300 tracking-[0.2em] uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/80" />
+            <span>Core Philosophy</span>
           </div>
 
           {/* The Iconic Quote */}
@@ -799,12 +841,12 @@ export const Component: React.FC<HorizonHeroProps> = ({
           </blockquote>
 
           {/* Subtitle */}
-          <div className="mt-5 flex flex-col items-center gap-1.5 max-w-2xl">
-            <p className="text-base md:text-lg text-slate-300 font-light leading-relaxed">
+          <div className="mt-6 flex flex-col items-center gap-2 max-w-2xl">
+            <p className="text-base md:text-lg text-zinc-200 font-normal leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
               Engineering intelligent multi-agent architectures, scalable web systems, and practical digital products.
             </p>
-            <span className="text-xs font-mono text-cyan-400/80 tracking-widest mt-2 uppercase">
-              NABNIT NAIK // CRAFTING THE FUTURE
+            <span className="text-[11px] font-mono text-zinc-400 tracking-[0.25em] mt-2 uppercase">
+              Nabnit Naik — Crafting the Future
             </span>
           </div>
 
