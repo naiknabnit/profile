@@ -1,7 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, GithubIcon, LinkedinIcon, Sparkles } from 'lucide-react';
-onEnter: () => void;
-onEnter: () => void; onclose ?: () => void;
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from './icons';
+
+interface WelcomeOverlayProps {
+  onEnter: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
@@ -24,6 +28,23 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
       setExiting(false);
     }
   }, [isOpen]);
+
+  const doEnter = useCallback(() => {
+    setExiting(true);
+    setTimeout(() => {
+      setVisible(false);
+      onEnter();
+    }, 650);
+  }, [onEnter]);
+
+  const doClose = useCallback(() => {
+    setExiting(true);
+    setTimeout(() => {
+      setVisible(false);
+      if (onClose) onClose();
+      else onEnter();
+    }, 650);
+  }, [onClose, onEnter]);
 
   /* ── Preloader counter 0 → 100 over ~2.4 s ── */
   useEffect(() => {
@@ -58,24 +79,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [visible]);
-
-  const doEnter = () => {
-    setExiting(true);
-    setTimeout(() => {
-      setVisible(false);
-      onEnter();
-    }, 650);
-  };
-
-  const doClose = () => {
-    setExiting(true);
-    setTimeout(() => {
-      setVisible(false);
-      if (onClose) onClose();
-      else onEnter();
-    }, 650);
-  };
+  }, [visible, doEnter, doClose]);
 
   if (!visible) return null;
 
@@ -182,7 +186,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               className="landing-social-link"
               aria-label="GitHub"
             >
-              <Github className="w-4.5 h-4.5" />
+              <GithubIcon className="w-4.5 h-4.5" />
             </a>
             <a
               href="https://www.linkedin.com/in/nabnitnaik/"
@@ -191,7 +195,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
               className="landing-social-link"
               aria-label="LinkedIn"
             >
-              <Linkedin className="w-4.5 h-4.5" />
+              <LinkedinIcon className="w-4.5 h-4.5" />
             </a>
             {/* X / Twitter */}
             <a

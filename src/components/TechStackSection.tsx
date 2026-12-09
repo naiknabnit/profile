@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, Sparkles, Cpu, Globe, Database, Cloud, Filter } from 'lucide-react';
+import { Layers, Sparkles, Cpu, Globe, Database, Cloud } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 
 interface Skill {

@@ -6,23 +6,22 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { ChevronDown, Sparkles, HeartHandshake, X } from 'lucide-react';
+import { ChevronDown, Sparkles, X } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export interface HorizonHeroProps {
   onScrollToContent?: () => void;
-  onOpenWelcomeNote?: () => void;
 }
 
 export const Component: React.FC<HorizonHeroProps> = ({ 
-  onScrollToContent,
-  onOpenWelcomeNote 
+  onScrollToContent 
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollProgressRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const page1ContentRef = useRef<HTMLDivElement | null>(null);
 
   const smoothCameraPos = useRef({ x: 0, y: 16, z: 320 });
   
@@ -44,8 +43,10 @@ export const Component: React.FC<HorizonHeroProps> = ({
     camera: THREE.PerspectiveCamera | null;
     renderer: THREE.WebGLRenderer | null;
     composer: EffectComposer | null;
+    bloomPass: UnrealBloomPass | null;
     stars: THREE.Points[];
     nebula: THREE.Mesh | null;
+    atmosphere: THREE.Mesh | null;
     mountains: THREE.Mesh[];
     animationId: number | null;
     targetCameraX?: number;
@@ -56,8 +57,10 @@ export const Component: React.FC<HorizonHeroProps> = ({
     camera: null,
     renderer: null,
     composer: null,
+    bloomPass: null,
     stars: [],
     nebula: null,
+    atmosphere: null,
     mountains: [],
     animationId: null,
   });
@@ -95,11 +98,12 @@ export const Component: React.FC<HorizonHeroProps> = ({
 
       const bloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.45,
-        0.3,
-        0.88
+        0.35,
+        0.25,
+        0.90
       );
       refs.composer.addPass(bloomPass);
+      refs.bloomPass = bloomPass;
 
       createStarField();
       createNebula();
@@ -420,34 +424,66 @@ export const Component: React.FC<HorizonHeroProps> = ({
     };
   }, []);
 
-  // GSAP initial fade-ins
+  // GSAP initial entrance transition: Name reveals FIRST, then the 3D Cosmos Background fades in
   useEffect(() => {
     if (!isReady) return;
-    
-    gsap.set([menuRef.current, scrollProgressRef.current], {
-      visibility: 'visible',
-    });
 
-    const tl = gsap.timeline();
-    if (menuRef.current) {
-      tl.from(menuRef.current, {
-        x: -80,
-        opacity: 0,
-        duration: 1.2,
-        ease: 'power3.out',
-      });
+    const tl = gsap.timeline({ delay: 0.1 });
+
+    // STEP 1: Name and hero typography reveal first
+    if (page1ContentRef.current) {
+      tl.fromTo(
+        page1ContentRef.current,
+        { opacity: 0, y: 32, scale: 0.95, filter: 'blur(8px)' },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: 'blur(0px)',
+          duration: 1.3,
+          ease: 'power3.out',
+          onComplete: () => {
+            if (page1ContentRef.current) {
+              gsap.set(page1ContentRef.current, { clearProps: 'opacity,transform,filter' });
+            }
+          },
+        }
+      );
     }
 
-    if (scrollProgressRef.current) {
-      tl.from(
-        scrollProgressRef.current,
+    // STEP 2: The 3D cosmos background fades in behind the name
+    if (canvasRef.current) {
+      tl.fromTo(
+        canvasRef.current,
+        { opacity: 0, scale: 1.04 },
         {
-          opacity: 0,
-          y: 40,
-          duration: 1.2,
+          opacity: 1,
+          scale: 1,
+          duration: 1.6,
           ease: 'power2.out',
         },
-        '-=0.6'
+        '-=0.4'
+      );
+    }
+
+    // STEP 3: Side menu & scroll indicator glide in smoothly
+    const targets = [menuRef.current, scrollProgressRef.current].filter(Boolean);
+    if (targets.length) {
+      gsap.set(targets, {
+        visibility: 'visible',
+      });
+
+      tl.fromTo(
+        targets,
+        { opacity: 0, y: 25 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          stagger: 0.15,
+          ease: 'power2.out',
+        },
+        '-=0.8'
       );
     }
 
@@ -632,6 +668,7 @@ export const Component: React.FC<HorizonHeroProps> = ({
             Active when scrollProgress < 0.45
             ======================================================== */}
         <div
+          ref={page1ContentRef}
           className={`transition-all duration-[1500ms] flex flex-col items-center justify-center text-center w-full max-w-5xl px-4 absolute ${
             !isPage2Active
               ? 'opacity-100 scale-100 translate-y-0'
@@ -736,16 +773,6 @@ export const Component: React.FC<HorizonHeroProps> = ({
             >
               {isJapanese ? 'EN · NABNIT' : 'JP · ナブニット'}
             </button>
-
-            {onOpenWelcomeNote && (
-              <button
-                onClick={onOpenWelcomeNote}
-                className="px-3.5 py-1.5 rounded-full border border-slate-700/50 bg-slate-900/40 hover:border-indigo-500/40 text-[11px] font-mono text-slate-400 hover:text-slate-200 transition-all backdrop-blur-md cursor-pointer"
-              >
-                <HeartHandshake className="w-3 h-3 inline mr-1 text-indigo-400" />
-                Welcome Note
-              </button>
-            )}
           </div>
         </div>
 

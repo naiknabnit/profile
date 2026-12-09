@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Component as HorizonHeroSection } from '@/components/ui/horizon-hero-section';
 import { Navbar } from '@/components/Navbar';
-import { WelcomeOverlay } from '@/components/WelcomeOverlay';
 import { AboutSection } from '@/components/AboutSection';
 import { ProjectsSection } from '@/components/ProjectsSection';
 import { TechStackSection } from '@/components/TechStackSection';
@@ -21,14 +20,6 @@ interface GitHubUserData {
 }
 
 export function App() {
-  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => {
-    try {
-      return !sessionStorage.getItem('nabnit_welcome_seen');
-    } catch {
-      return true;
-    }
-  });
-
   const [githubUser, setGithubUser] = useState<GitHubUserData>({
     login: 'naiknabnit',
     name: 'Nabnit Naik',
@@ -86,36 +77,14 @@ export function App() {
     }
   };
 
-  const handleEnterUniverse = () => {
-    try {
-      sessionStorage.setItem('nabnit_welcome_seen', 'true');
-    } catch {
-      // ignore
-    }
-    setWelcomeOpen(false);
-  };
-
   return (
     <div className="min-h-screen bg-black text-slate-100 selection:bg-cyan-500 selection:text-black">
-      {/* Cinematic Welcome Transmission Overlay */}
-      <WelcomeOverlay
-        isOpen={welcomeOpen}
-        onEnter={handleEnterUniverse}
-        onClose={() => setWelcomeOpen(false)}
-      />
-
       {/* Top Floating Navbar */}
-      <Navbar 
-        onNavigate={handleNavigate} 
-        onOpenWelcome={() => setWelcomeOpen(true)}
-      />
+      <Navbar onNavigate={handleNavigate} />
 
       {/* 3D Horizon Hero Section */}
       <div id="hero" className="relative">
-        <HorizonHeroSection 
-          onScrollToContent={handleScrollToContent} 
-          onOpenWelcomeNote={() => setWelcomeOpen(true)}
-        />
+        <HorizonHeroSection onScrollToContent={handleScrollToContent} />
       </div>
 
       {/* Content Container positioned seamlessly beneath 3D flight */}
@@ -133,7 +102,7 @@ export function App() {
         <TechStackSection />
 
         {/* Section 04: GitHub Live Repos & Analytics */}
-        <GitHubStatsSection />
+        <GitHubStatsSection githubUser={githubUser} />
 
         {/* Section 05: Contact & Footer */}
         <ContactFooter />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Cpu, Globe, Cloud, Sparkles, Code2, Copy, Check, Terminal } from 'lucide-react';
+import { Cpu, Globe, Cloud, Sparkles, Code2, Copy, Check, Terminal } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 
 interface AboutSectionProps {

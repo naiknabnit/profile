@@ -3,6 +3,8 @@ import { Mail, ArrowUp, Check } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './icons';
 import { ScrollReveal } from './ScrollReveal';
 
+const currentYear = new Date().getFullYear();
+
 export const ContactFooter: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const email = 'nabnitnaik@gmail.com';
@@ -71,7 +73,7 @@ export const ContactFooter: React.FC = () => {
       <ScrollReveal direction="up" delay={200}>
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-slate-800/80 text-xs font-mono text-slate-400">
           <div>
-            <span className="text-slate-300 font-semibold">Nabnit Naik</span> © {new Date().getFullYear()} — Designed with intent • Built with curiosity • Powered by code.
+            <span className="text-slate-300 font-semibold">Nabnit Naik</span> © {currentYear} — Designed with intent • Built with curiosity • Powered by code.
           </div>
 
           <div className="flex items-center gap-6">
